@@ -1,0 +1,68 @@
+# Example connection configuration for db-migration-agent.
+# Do not put real credentials in this file.
+# Use environment variable references or a local secret provider.
+
+connections:
+  sqlserver_source:
+    engine: sqlserver
+    role: source
+    description: "SQL Server source used for metadata and object definition scan only."
+    host_env: SQLSERVER_SOURCE_HOST
+    port_env: SQLSERVER_SOURCE_PORT
+    database_env: SQLSERVER_SOURCE_DATABASE
+    username_env: SQLSERVER_SOURCE_USERNAME
+    password_env: SQLSERVER_SOURCE_PASSWORD
+    encrypt: true
+    trust_server_certificate: false
+    allowed_operations:
+      - connection_test
+      - metadata_scan
+      - object_definition_scan
+    disallowed_operations:
+      - data_row_scan
+      - apply
+      - production_write
+
+  postgres_sandbox:
+    engine: postgresql
+    role: sandbox
+    description: "PostgreSQL sandbox target. Generated SQL may be applied here only after explicit user confirmation."
+    host_env: POSTGRES_SANDBOX_HOST
+    port_env: POSTGRES_SANDBOX_PORT
+    database_env: POSTGRES_SANDBOX_DATABASE
+    username_env: POSTGRES_SANDBOX_USERNAME
+    password_env: POSTGRES_SANDBOX_PASSWORD
+    sslmode_env: POSTGRES_SANDBOX_SSLMODE
+    allowed_operations:
+      - connection_test
+      - sandbox_apply
+      - validation
+    disallowed_operations:
+      - production_write
+      - data_migration
+
+  postgres_sample:
+    engine: postgresql
+    role: sample_dev
+    description: "Approved PostgreSQL sample/dev database used only for style learning."
+    host_env: POSTGRES_SAMPLE_HOST
+    port_env: POSTGRES_SAMPLE_PORT
+    database_env: POSTGRES_SAMPLE_DATABASE
+    username_env: POSTGRES_SAMPLE_USERNAME
+    password_env: POSTGRES_SAMPLE_PASSWORD
+    sslmode_env: POSTGRES_SAMPLE_SSLMODE
+    allowed_operations:
+      - connection_test
+      - style_learning
+    disallowed_operations:
+      - sandbox_apply
+      - production_write
+      - data_row_scan
+
+defaults:
+  command_timeout_seconds: 60
+  connect_timeout_seconds: 15
+  print_sanitized_connection_identity: true
+  log_credentials: false
+  scan_data_rows: false
+
