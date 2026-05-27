@@ -1,0 +1,49 @@
+# Local secrets and environment
+.env
+.env.*
+!.env.example
+connections.yaml
+connections.*.yaml
+*.local.yaml
+secrets/
+
+# Runtime migration artifacts
+migration_runs/
+logs/
+*.log
+*.jsonl.tmp
+
+# Database dumps and exports
+*.bak
+*.bacpac
+*.dacpac
+*.dump
+*.sql.gz
+*.sql.zip
+*.csv
+*.tsv
+
+# Python/tooling caches
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Node/tooling caches, if added later
+node_modules/
+.next/
+dist/
+build/
+
+# OS/editor noise
+.DS_Store
+.idea/
+.vscode/
+

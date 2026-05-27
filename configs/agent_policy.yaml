@@ -1,0 +1,143 @@
+# Agent policy for db-migration-agent.
+# Agents are logical roles coordinated by the Python orchestrator.
+
+global_rules:
+  project_type: ai_assisted_migration_workbench
+  not_auto_migration_100_percent: true
+  sandbox_only_apply: true
+  require_human_confirmation_for_sandbox_apply: true
+  do_not_hardcode_credentials: true
+  do_not_send_credentials_to_model: true
+  do_not_send_connection_strings_to_model: true
+  do_not_send_production_data_rows_to_model: true
+  codex_opencode_sensitive_database_access: false
+
+agents:
+  inventory_agent:
+    purpose: "Discover SQL Server schema objects and dependencies."
+    allowed_operations:
+      - read_metadata
+      - read_object_definitions
+      - write_inventory_artifacts
+      - write_dependency_graph
+    disallowed_operations:
+      - read_data_rows
+      - convert_sql
+      - apply_sql
+      - send_credentials_to_model
+    outputs:
+      - inventory.json
+      - dependencies.json
+      - source_objects
+
+  complexity_classifier_agent:
+    purpose: "Classify objects into complexity levels 1, 2, or 3."
+    allowed_operations:
+      - analyze_sanitized_definitions
+      - assign_complexity_level
+      - emit_risk_tags
+    disallowed_operations:
+      - apply_sql
+      - mark_level_3_complete_without_review
+    outputs:
+      - classification.json
+      - classification_notes.md
+
+  postgres_style_learning_agent:
+    purpose: "Learn PostgreSQL style from approved sample/dev database objects."
+    allowed_operations:
+      - read_sample_dev_object_definitions
+      - summarize_style
+      - write_style_profile
+    disallowed_operations:
+      - read_production_postgres
+      - read_data_rows
+      - override_security_policy
+    outputs:
+      - style_profile.json
+      - style_guide.md
+
+  converter_agent:
+    purpose: "Generate PostgreSQL draft SQL from sanitized SQL Server object definitions."
+    allowed_operations:
+      - convert_table
+      - convert_view
+      - convert_trigger
+      - convert_function
+      - convert_procedure
+      - record_assumptions
+      - record_unsupported_constructs
+    disallowed_operations:
+      - apply_sql
+      - generate_production_deployment
+      - hide_behavior_change
+    outputs:
+      - converted_objects
+      - conversion_notes
+
+  validation_agent:
+    purpose: "Validate generated SQL and sandbox-applied objects."
+    allowed_operations:
+      - static_validation
+      - sandbox_validation
+      - capture_sanitized_errors
+      - propose_fix_candidates
+    disallowed_operations:
+      - production_apply
+      - automatic_reapply_without_confirmation
+      - treat_syntax_pass_as_equivalence
+    outputs:
+      - validation_results.json
+      - postgres_errors.jsonl
+      - fix_candidates
+
+  reviewer_agent:
+    purpose: "Review converted objects for correctness, risk, style, and policy compliance."
+    allowed_operations:
+      - compare_source_and_target_sql
+      - flag_missing_semantics
+      - flag_policy_issues
+      - write_review_findings
+    disallowed_operations:
+      - approve_sandbox_apply_without_user
+      - suppress_security_findings
+      - mark_complex_objects_auto_complete
+    outputs:
+      - review_findings.jsonl
+      - review_summary.md
+
+  lesson_agent:
+    purpose: "Summarize reusable lessons from errors, fixes, and reviews."
+    allowed_operations:
+      - summarize_lesson
+      - propose_rule_update
+      - propose_prompt_update
+      - deduplicate_lessons
+    disallowed_operations:
+      - store_secrets
+      - promote_lesson_without_approval
+      - include_production_data_values
+    outputs:
+      - lessons.jsonl
+      - lesson_summary.md
+
+model_call_policy:
+  require_template_id: true
+  require_input_artifact_refs: true
+  require_output_artifact_refs: true
+  require_redaction_status: true
+  store_raw_prompt_after_redaction_only: true
+  abort_on_detected_secret: true
+
+logging:
+  event_log: events.jsonl
+  model_call_log: model_calls.jsonl
+  policy_check_log: policy_checks.jsonl
+  append_only_logs:
+    - events.jsonl
+    - model_calls.jsonl
+    - policy_checks.jsonl
+    - postgres_errors.jsonl
+    - review_findings.jsonl
+    - lessons.jsonl
+

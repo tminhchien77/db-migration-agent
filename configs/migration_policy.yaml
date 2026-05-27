@@ -1,0 +1,95 @@
+# Migration policy for db-migration-agent.
+# This file defines safety and scope constraints for the local CLI.
+
+project:
+  name: db-migration-agent
+  description: "Local CLI AI-assisted migration workbench for SQL Server schema/object migration to PostgreSQL."
+  migration_mode: ai_assisted_workbench
+  automatic_migration_claim_allowed: false
+
+scope:
+  source_engine: sqlserver
+  target_engine: postgresql
+  migrate_schema_objects: true
+  migrate_data: false
+  production_apply: false
+  target_apply_allowed_roles:
+    - sandbox
+  supported_object_types:
+    - table
+    - view
+    - stored_procedure
+    - function
+    - trigger
+    - primary_key
+    - foreign_key
+    - unique_constraint
+    - check_constraint
+    - default_constraint
+    - index
+
+source_scan:
+  metadata_scan: true
+  object_definition_scan: true
+  data_row_scan: false
+  include_triggers: true
+  include_functions: true
+  include_indexes: true
+  include_constraints: true
+
+sandbox_apply:
+  enabled: true
+  required_target_engine: postgresql
+  required_target_role: sandbox
+  require_user_confirmation: true
+  confirmation_phrase: "APPLY SANDBOX"
+  allow_auto_retry: false
+  stop_batch_on_error: true
+  log_applied_statements: true
+
+model_safety:
+  send_credentials_to_model: false
+  send_connection_strings_to_model: false
+  send_production_rows_to_model: false
+  send_raw_database_dumps_to_model: false
+  require_redaction_before_model_call: true
+  abort_model_call_on_redaction_failure: true
+  allowed_model_inputs:
+    - sanitized_object_definition
+    - sanitized_metadata
+    - dependency_summary
+    - style_guide
+    - conversion_rules
+    - sanitized_postgres_error
+    - approved_lessons
+
+complexity:
+  levels:
+    "1":
+      name: straightforward
+      description: "Likely convertible with deterministic rules and light review."
+    "2":
+      name: moderate
+      description: "Convertible with focused review and likely iterative fixes."
+    "3":
+      name: complex_or_redesign_required
+      description: "Requires manual design decisions, behavioral review, or decomposition."
+  conservative_default: higher_level_when_uncertain
+  level_3_requires_manual_review: true
+
+planning:
+  prefer_small_batches: true
+  default_max_objects_per_batch: 20
+  convert_level_1_first: true
+  block_level_3_auto_apply: true
+  require_review_before_apply: true
+
+reporting:
+  formats:
+    - markdown
+    - json
+  include_failed_objects: true
+  include_policy_checks: true
+  include_manual_review_items: true
+  avoid_production_ready_language: true
+
