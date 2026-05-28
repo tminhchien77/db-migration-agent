@@ -124,3 +124,17 @@ The PO may open the next milestone only when the current milestone has:
 - Clear follow-up work items.
 - No known policy regression.
 
+## Daily PO Workflow
+
+For day-to-day work, the PO should start from `docs/vibecode/10_PO_DAILY_WORKFLOW.md`.
+
+That playbook provides:
+
+- Daily orientation prompt.
+- Issue contract prompt.
+- Scoped implementation prompt.
+- Review prompt.
+- Agent handoff prompt.
+- Current recommended next prompt.
+
+This keeps PO prompts tied to scope, active issue, referenced docs, verification, and the next handoff instead of relying on open-ended chat instructions.

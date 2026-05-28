@@ -6,6 +6,8 @@ M0 defines how humans, agents, issues, pull requests, prompts, and reviews work 
 
 This is the operating system for the project. It exists so the tool can grow carefully without drifting into unsafe database access, accidental production apply, or unreviewable AI-generated code.
 
+For daily Product Owner operation, start with `docs/vibecode/10_PO_DAILY_WORKFLOW.md`. That document turns the rules below into copy-ready prompt templates and a repeatable orient -> choose one work unit -> implement -> verify -> handoff loop.
+
 ## Project Posture
 
 `db-migration-agent` is an AI-assisted migration workbench for SQL developers.
@@ -44,6 +46,7 @@ The project is controlled through these layers:
 | Issues | Small units of work with scope, safety constraints, and acceptance criteria. |
 | Branches | Isolated implementation or design work. |
 | PRs | Reviewable change packages with safety checklist and verification evidence. |
+| Daily Workflow | Product Owner entrypoint and prompt templates in `docs/vibecode/10_PO_DAILY_WORKFLOW.md`. |
 | Next Prompts | Handoff instructions for the next agent or developer. |
 | Reviews | Risk-based evaluation before merge. |
 | Logs/Artifacts | Future runtime evidence for migration behavior. |
@@ -113,4 +116,3 @@ The project is under control when:
 - Every model call path has redaction tests.
 - Every apply path is sandbox-only and confirmation-gated.
 - Every agent handoff includes a next prompt.
-
