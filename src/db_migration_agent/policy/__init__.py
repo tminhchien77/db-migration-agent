@@ -1,9 +1,18 @@
-"""Policy schema package.
+"""Policy schemas and operation authorization."""
 
-M1.2 defines policy models only. Operation authorization is M1.3.
-"""
-
+from db_migration_agent.policy.authorization import (
+    AuthorizationDecision,
+    authorize_operation,
+    is_operation_allowed,
+)
 from db_migration_agent.policy.models import AgentPolicy, MigrationPolicy
+from db_migration_agent.policy.operations import Operation
 
-__all__ = ["AgentPolicy", "MigrationPolicy"]
-
+__all__ = [
+    "AgentPolicy",
+    "AuthorizationDecision",
+    "MigrationPolicy",
+    "Operation",
+    "authorize_operation",
+    "is_operation_allowed",
+]
